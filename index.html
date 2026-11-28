@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <main class="game-shell" aria-label="별 캐릭터 성장과 꾸미기">
+    <main id="home-screen" class="game-shell" aria-label="별 캐릭터 성장과 꾸미기">
       <header class="topbar">
         <div>
           <p class="eyebrow">MY LITTLE CONSTELLATION</p>
@@ -38,8 +38,23 @@
         <div id="decoration-list" class="decoration-list" role="radiogroup" aria-label="별 장식 선택"></div>
       </section>
 
+      <button id="stage-select-button" class="secondary-button" type="button">스테이지 도전하기</button>
+
       <p id="message" class="message" aria-live="polite">화살표 키로 장식을 고르고 Enter로 구매할 수 있어요.</p>
     </main>
+    <main id="stage-screen" class="game-shell screen-hidden" aria-label="스테이지 선택">
+      <header class="topbar"><div><p class="eyebrow">STAGE SELECT</p><h1>별빛 연습</h1></div><output class="coin-display"><span>●</span> <b class="coin-count">120</b> 코인</output></header>
+      <section class="stage-card"><p class="stage-number">STAGE 01</p><h2>떨어지는 밤</h2><p>20초 동안 쏟아지는 어둠을 피해 별빛을 지켜요.</p><p class="guide">← → 키로 이동 · 화면을 클릭해 이동</p><button id="start-stage-button" class="primary-button" type="button">도전 시작</button></section>
+      <button class="text-button back-home-button" type="button">꾸미기로 돌아가기</button>
+    </main>
+    <main id="play-screen" class="game-shell screen-hidden" aria-label="스테이지 플레이">
+      <header class="topbar"><div><p class="eyebrow">STAGE 01</p><h1>떨어지는 밤</h1></div><output class="coin-display"><span>●</span> <b class="coin-count">120</b> 코인</output></header>
+      <div id="phaser-game" aria-label="장애물 피하기 게임"></div>
+      <p class="game-guide">← → 키 또는 화면 클릭으로 별을 움직이세요.</p>
+    </main>
+    <section id="result-dialog" class="result-dialog screen-hidden" role="dialog" aria-modal="true" aria-labelledby="result-title">
+      <div class="result-card"><p id="result-kicker" class="eyebrow"></p><h2 id="result-title"></h2><p id="result-text"></p><button id="retry-button" class="primary-button" type="button">다시 도전</button><button id="result-home-button" class="text-button" type="button">꾸미기로 돌아가기</button></div>
+    </section>
     <script src="https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js"></script>
     <script type="module" src="js/main.js"></script>
   </body>

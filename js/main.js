@@ -1,9 +1,17 @@
-import { decorations, growths, state, spend } from './game-state.js';
+import { decorations, earn, growths, state, spend } from './game-state.js';
 import { buyOrSelect } from './customize.js';
+import { startMiniGame, stopMiniGame } from './minigame.js';
 
 const $ = (id) => document.getElementById(id);
 const message = $('message');
 let focusIndex = 0;
+let currentScreen = 'home';
+
+function showScreen(screen) {
+  currentScreen = screen;
+  ['home', 'stage', 'play'].forEach((name) => $(`${name}-screen`).classList.toggle('screen-hidden', name !== screen));
+  document.querySelectorAll('.coin-count').forEach((coin) => { coin.textContent = state.coins; });
+}
 
 function render() {
   $('coin-count').textContent = state.coins;
@@ -23,14 +31,33 @@ function render() {
   document.querySelectorAll('.decoration-option').forEach((button) => button.addEventListener('click', () => { const result = buyOrSelect(button.dataset.id); message.textContent = result.text; render(); }));
 }
 
+function returnHome() { stopMiniGame(); $('result-dialog').classList.add('screen-hidden'); showScreen('home'); render(); }
+
+function playStage() {
+  $('result-dialog').classList.add('screen-hidden'); showScreen('play');
+  startMiniGame((success) => {
+    stopMiniGame();
+    if (success) earn(30);
+    $('result-kicker').textContent = success ? 'STAGE CLEAR' : 'TRY AGAIN';
+    $('result-title').textContent = success ? '별빛을 지켰어요!' : '어둠에 부딪혔어요';
+    $('result-text').textContent = success ? '30 코인을 얻었습니다.' : '다시 도전해서 별빛을 지켜보세요.';
+    $('retry-button').textContent = success ? '꾸미기로 돌아가기' : '다시 도전';
+    $('retry-button').onclick = success ? returnHome : playStage;
+    $('result-dialog').classList.remove('screen-hidden');
+  });
+}
+
 $('grow-button').addEventListener('click', () => {
   const next = growths[state.level - 1];
   if (state.level === 3) return;
   if (!spend(next.cost)) { message.textContent = '코인이 부족해요.'; return; }
   state.level += 1; message.textContent = '별이 한 단계 성장했어요!'; render();
 });
+$('stage-select-button').addEventListener('click', () => showScreen('stage'));
+$('start-stage-button').addEventListener('click', playStage);
+document.querySelectorAll('.back-home-button, #result-home-button').forEach((button) => button.addEventListener('click', returnHome));
 document.addEventListener('keydown', (event) => {
-  if (!['ArrowLeft', 'ArrowRight', 'Enter'].includes(event.key)) return;
+  if (currentScreen !== 'home' || !['ArrowLeft', 'ArrowRight', 'Enter'].includes(event.key)) return;
   if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') { event.preventDefault(); focusIndex = (focusIndex + (event.key === 'ArrowLeft' ? -1 : 1) + decorations.length) % decorations.length; render(); document.querySelectorAll('.decoration-option')[focusIndex].focus(); }
   if (event.key === 'Enter' && document.activeElement.classList.contains('decoration-option')) document.activeElement.click();
 });

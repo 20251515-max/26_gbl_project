@@ -13,3 +13,4 @@ export const decorations = [
 ];
 
 export function spend(cost) { if (state.coins < cost) return false; state.coins -= cost; return true; }
+export function earn(coins) { state.coins += coins; }

@@ -94,3 +94,12 @@
 요청 요약: 스테이지 2·3 미니게임과 다음 스테이지·최종 결과 흐름 구현
 수정한 파일: index.html, js/config.js, js/stageData.js, js/minigame.js, js/main.js, tasks.md, 은예림_prompt.txt, work-log.md
 판단 근거: 수집·미로 장면을 데이터 기반으로 추가하고 결과 화면에서 다음 스테이지 또는 최종 처음으로 이동하게 해 3스테이지 흐름을 완성했다.
+날짜와 시각: 2026-11-29 23:16 +09:00
+요청 요약: 2단계 성장의 스테이지 1 생명력 증가 효과 구현
+수정한 파일: js/game-state.js, js/minigame.js, js/main.js, tasks.md, 은예림_prompt.txt, work-log.md
+판단 근거: 성장 상태에서 계산한 추가 생명력을 스테이지 시작 값에 더해 HUD와 실제 실패 판정에 같은 값이 적용되도록 했다.
+
+날짜와 시각: 2026-11-29 23:30 +09:00
+요청 요약: 작업 목록 11번부터 15번까지 구현 완료
+수정한 파일: index.html, styles.css, js/game-state.js, js/minigame.js, js/main.js, tasks.md, 은예림_prompt.txt, work-log.md
+판단 근거: 명세의 성장 시간 보너스·외형 전용 장식·최종 별자리·모바일 조작을 기존 스테이지 흐름에 연결하고 정적 문법 검사를 통과시켰다.

@@ -1,6 +1,6 @@
-import { decorations, earn, growths, state, spend } from './game-state.js';
+import { decorations, earn, getStageModifiers, growths, state, spend } from './game-state.js';
 import { buyOrSelect } from './customize.js';
-import { startMiniGame, stopMiniGame } from './minigame.js';
+import { setTouchDirection, startMiniGame, stopMiniGame } from './minigame.js';
 import { stageData } from './stageData.js';
 import { isStageUnlocked, unlockStage } from './stageProgress.js';
 
@@ -12,7 +12,7 @@ let selectedStage = stageData[0];
 
 function showScreen(screen) {
   currentScreen = screen;
-  ['home', 'stage', 'play'].forEach((name) => $(`${name}-screen`).classList.toggle('screen-hidden', name !== screen));
+  ['home', 'stage', 'play', 'constellation'].forEach((name) => $(`${name}-screen`).classList.toggle('screen-hidden', name !== screen));
   document.querySelectorAll('.coin-count').forEach((coin) => { coin.textContent = state.coins; });
 }
 
@@ -46,6 +46,19 @@ function render() {
 }
 
 function returnHome() { stopMiniGame(); $('result-dialog').classList.add('screen-hidden'); showScreen('home'); render(); }
+
+function showConstellation() {
+  stopMiniGame();
+  $('result-dialog').classList.add('screen-hidden');
+  $('constellation-reward').textContent = `${selectedStage.reward} 코인을 얻고 모든 도전을 마쳤어요.`;
+  showScreen('constellation');
+}
+
+function updateTouchControls() {
+  const usesDirections = selectedStage.type !== 'collection';
+  const usesTouch = window.matchMedia('(pointer: coarse)').matches;
+  $('touch-controls').classList.toggle('screen-hidden', !(usesDirections && usesTouch));
+}
 
 function showResult(success, nextStage) {
   const retryButton = $('retry-button');
@@ -85,6 +98,7 @@ function playStage() {
   $('play-stage-label').textContent = selectedStage.label;
   $('play-stage-title').textContent = selectedStage.title;
   $('play-stage-guide').textContent = selectedStage.guide;
+  updateTouchControls();
   showScreen('play');
   startMiniGame(selectedStage, (success) => {
     stopMiniGame();
@@ -93,8 +107,9 @@ function playStage() {
       earn(selectedStage.reward);
       if (nextStage) unlockStage(nextStage.id);
     }
+    if (success && !nextStage) { showConstellation(); return; }
     showResult(success, nextStage);
-  });
+  }, getStageModifiers(selectedStage));
 }
 
 $('grow-button').addEventListener('click', () => {
@@ -105,6 +120,14 @@ $('grow-button').addEventListener('click', () => {
 });
 $('stage-select-button').addEventListener('click', () => { renderStageList(); showScreen('stage'); });
 document.querySelectorAll('.back-home-button, #result-home-button').forEach((button) => button.addEventListener('click', returnHome));
+$('constellation-home-button').addEventListener('click', returnHome);
+document.querySelectorAll('[data-direction]').forEach((button) => {
+  const direction = button.dataset.direction;
+  button.addEventListener('pointerdown', (event) => { event.preventDefault(); setTouchDirection(direction, true); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach((eventName) => {
+    button.addEventListener(eventName, () => setTouchDirection(direction, false));
+  });
+});
 document.addEventListener('keydown', (event) => {
   if (currentScreen !== 'home' || !['ArrowLeft', 'ArrowRight', 'Enter'].includes(event.key)) return;
   if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') { event.preventDefault(); focusIndex = (focusIndex + (event.key === 'ArrowLeft' ? -1 : 1) + decorations.length) % decorations.length; render(); document.querySelectorAll('.decoration-option')[focusIndex].focus(); }

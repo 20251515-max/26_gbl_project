@@ -51,6 +51,17 @@
       <header class="topbar"><div><p id="play-stage-label" class="eyebrow">STAGE 01</p><h1 id="play-stage-title">떨어지는 밤</h1></div><output class="coin-display"><span>●</span> <b class="coin-count">0</b> 코인</output></header>
       <div id="phaser-game" aria-label="장애물 피하기 게임"></div>
       <p id="play-stage-guide" class="game-guide">← → 키로 별을 움직이세요.</p>
+      <div id="touch-controls" class="touch-controls screen-hidden" aria-label="이동 방향 버튼">
+        <button type="button" data-direction="up">▲</button>
+        <button type="button" data-direction="left">◀</button>
+        <button type="button" data-direction="down">▼</button>
+        <button type="button" data-direction="right">▶</button>
+      </div>
+    </main>
+    <main id="constellation-screen" class="game-shell screen-hidden" aria-label="별자리 완성">
+      <header class="topbar"><div><p class="eyebrow">CONSTELLATION COMPLETE</p><h1>모든 스테이지 클리어!</h1></div><output class="coin-display"><span>●</span> <b class="coin-count">0</b> 코인</output></header>
+      <section class="constellation-card"><div class="constellation-art" aria-hidden="true"><i class="constellation-line line-one"></i><i class="constellation-line line-two"></i><b class="constellation-star star-one">★</b><b class="constellation-star star-two">★</b><b class="constellation-star star-three">★</b></div><h2>나만의 별자리가 완성되었어요!</h2><p id="constellation-reward"></p></section>
+      <button id="constellation-home-button" class="primary-button" type="button">처음으로</button>
     </main>
     <section id="result-dialog" class="result-dialog screen-hidden" role="dialog" aria-modal="true" aria-labelledby="result-title">
       <div class="result-card"><p id="result-kicker" class="eyebrow"></p><h2 id="result-title"></h2><p id="result-text"></p><button id="retry-button" class="primary-button" type="button">다시 도전</button><button id="next-stage-button" class="primary-button screen-hidden" type="button">다음 스테이지</button><button id="result-home-button" class="text-button" type="button">꾸미기로 돌아가기</button></div>

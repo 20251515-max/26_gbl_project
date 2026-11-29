@@ -1,18 +1,22 @@
 import { GAME_CONFIG } from './config.js';
 
 let game;
+let activeScene;
 
 class StageScene extends Phaser.Scene {
-  constructor(stage, onFinish) {
+  constructor(stage, onFinish, modifiers) {
     super();
     this.stage = stage;
     this.onFinish = onFinish;
+    this.modifiers = modifiers;
+    this.touchDirections = new Set();
   }
 
   createBase() {
     const { canvas, colors, hud, timing } = GAME_CONFIG;
     this.finished = false;
-    this.remaining = this.stage.timeLimit;
+    this.remaining = this.stage.timeLimit + this.modifiers.extraTime;
+    activeScene = this;
     this.cameras.main.setBackgroundColor(this.stage.skyColor);
     this.timerText = this.add.text(hud.x, hud.y, `남은 시간 ${this.remaining}`, { fontSize: hud.fontSize, color: colors.text, fontStyle: 'bold' });
     this.clock = this.time.addEvent({ delay: timing.second, loop: true, callback: () => this.tickClock() });
@@ -39,6 +43,10 @@ class StageScene extends Phaser.Scene {
     this.clock.remove();
     this.time.delayedCall(GAME_CONFIG.timing.resultDelay, () => this.onFinish(success));
   }
+
+  isMoving(direction) {
+    return this.touchDirections.has(direction);
+  }
 }
 
 class SurvivalScene extends StageScene {
@@ -46,7 +54,7 @@ class SurvivalScene extends StageScene {
     const { hud, colors, player } = GAME_CONFIG;
     this.successWhenTimeRunsOut = true;
     this.createBase();
-    this.lives = this.stage.startingLives;
+    this.lives = this.stage.startingLives + this.modifiers.extraLives;
     this.cursors = this.input.keyboard.createCursorKeys();
     this.createPlayer({ x: player.startX, y: player.startY });
     this.livesText = this.add.text(hud.x, hud.y + hud.rowGap, `생명력 ${this.lives}`, { fontSize: hud.fontSize, color: colors.text, fontStyle: 'bold' });
@@ -73,8 +81,8 @@ class SurvivalScene extends StageScene {
     if (this.finished) return;
     const { obstacle, player, timing } = GAME_CONFIG;
     const speed = player.movementSpeed * delta / timing.second;
-    if (this.cursors.left.isDown) this.player.x -= speed;
-    if (this.cursors.right.isDown) this.player.x += speed;
+    if (this.cursors.left.isDown || this.isMoving('left')) this.player.x -= speed;
+    if (this.cursors.right.isDown || this.isMoving('right')) this.player.x += speed;
     this.player.x = Phaser.Math.Clamp(this.player.x, player.minX, player.maxX);
     for (const item of this.obstacles) {
       item.y += item.speed * delta / timing.second;
@@ -137,10 +145,10 @@ class MazeScene extends StageScene {
     if (this.finished) return;
     const { player, timing } = GAME_CONFIG;
     const speed = player.movementSpeed * delta / timing.second;
-    if (this.cursors.left.isDown) this.player.x -= speed;
-    if (this.cursors.right.isDown) this.player.x += speed;
-    if (this.cursors.up.isDown) this.player.y -= speed;
-    if (this.cursors.down.isDown) this.player.y += speed;
+    if (this.cursors.left.isDown || this.isMoving('left')) this.player.x -= speed;
+    if (this.cursors.right.isDown || this.isMoving('right')) this.player.x += speed;
+    if (this.cursors.up.isDown || this.isMoving('up')) this.player.y -= speed;
+    if (this.cursors.down.isDown || this.isMoving('down')) this.player.y += speed;
     this.player.x = Phaser.Math.Clamp(this.player.x, player.minX, player.maxX);
     this.player.y = Phaser.Math.Clamp(this.player.y, player.minX, GAME_CONFIG.canvas.height - player.minX);
     if (this.obstacles.some((item) => Phaser.Geom.Intersects.RectangleToRectangle(this.player.getBounds(), item.getBounds()))) this.finish(false);
@@ -148,7 +156,7 @@ class MazeScene extends StageScene {
   }
 }
 
-export function startMiniGame(stage, onFinish) {
+export function startMiniGame(stage, onFinish, modifiers) {
   if (game) game.destroy(true);
   const sceneTypes = { survival: SurvivalScene, collection: CollectionScene, maze: MazeScene };
   const SceneType = sceneTypes[stage.type];
@@ -158,10 +166,17 @@ export function startMiniGame(stage, onFinish) {
     height: GAME_CONFIG.canvas.height,
     parent: 'phaser-game',
     backgroundColor: stage.skyColor,
-    scene: new SceneType(stage, onFinish)
+    scene: new SceneType(stage, onFinish, modifiers)
   });
 }
 
 export function stopMiniGame() {
+  activeScene = undefined;
   if (game) { game.destroy(true); game = undefined; }
+}
+
+export function setTouchDirection(direction, isPressed) {
+  if (!activeScene) return;
+  if (isPressed) activeScene.touchDirections.add(direction);
+  else activeScene.touchDirections.delete(direction);
 }

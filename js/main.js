@@ -2,7 +2,7 @@ import { decorations, earn, growths, state, spend } from './game-state.js';
 import { buyOrSelect } from './customize.js';
 import { startMiniGame, stopMiniGame } from './minigame.js';
 import { stageData } from './stageData.js';
-import { isStageUnlocked } from './stageProgress.js';
+import { isStageUnlocked, unlockStage } from './stageProgress.js';
 
 const $ = (id) => document.getElementById(id);
 const message = $('message');
@@ -55,10 +55,14 @@ function playStage() {
   showScreen('play');
   startMiniGame(selectedStage, (success) => {
     stopMiniGame();
-    if (success) earn(selectedStage.reward);
+    const nextStage = stageData.find((stage) => stage.id === selectedStage.id + 1);
+    if (success) {
+      earn(selectedStage.reward);
+      if (nextStage) unlockStage(nextStage.id);
+    }
     $('result-kicker').textContent = success ? 'STAGE CLEAR' : 'TRY AGAIN';
     $('result-title').textContent = success ? '별빛을 지켰어요!' : '어둠에 부딪혔어요';
-    $('result-text').textContent = success ? `${selectedStage.reward} 코인을 얻었습니다.` : '다시 도전해서 별빛을 지켜보세요.';
+    $('result-text').textContent = success ? `${selectedStage.reward} 코인을 얻었습니다.${nextStage ? ` ${nextStage.title} 스테이지가 열렸어요.` : ''}` : '다시 도전해서 별빛을 지켜보세요.';
     $('retry-button').textContent = success ? '꾸미기로 돌아가기' : '다시 도전';
     $('retry-button').onclick = success ? returnHome : playStage;
     $('result-dialog').classList.remove('screen-hidden');

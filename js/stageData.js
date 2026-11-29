@@ -22,7 +22,8 @@ export const stageData = [
     timeLimit: 30,
     reward: 40,
     skyColor: '#F49A78',
-    collectibleCount: 10
+    collectibleCount: 10,
+    collectiblePositions: [[48, 120], [146, 160], [268, 108], [86, 245], [210, 270], [320, 230], [54, 390], [164, 440], [276, 385], [326, 500]]
   },
   {
     id: 3,
@@ -33,7 +34,17 @@ export const stageData = [
     guide: '방향키로 미로 이동',
     timeLimit: 30,
     reward: 50,
-    skyColor: '#27345D'
+    skyColor: '#27345D',
+    maze: {
+      start: { x: 40, y: 550 },
+      exit: { x: 310, y: 50, width: 40, height: 40 },
+      obstacles: [
+        { x: 80, y: 450, width: 220, height: 20 },
+        { x: 50, y: 330, width: 220, height: 20 },
+        { x: 100, y: 210, width: 220, height: 20 },
+        { x: 40, y: 100, width: 200, height: 20 }
+      ]
+    }
   }
 ];
 

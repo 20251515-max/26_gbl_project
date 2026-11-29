@@ -47,6 +47,39 @@ function render() {
 
 function returnHome() { stopMiniGame(); $('result-dialog').classList.add('screen-hidden'); showScreen('home'); render(); }
 
+function showResult(success, nextStage) {
+  const retryButton = $('retry-button');
+  const nextButton = $('next-stage-button');
+  const homeButton = $('result-home-button');
+  $('result-kicker').textContent = success ? 'STAGE CLEAR' : 'TRY AGAIN';
+  if (!success) {
+    $('result-title').textContent = '다시 도전해요';
+    $('result-text').textContent = '미션을 완료하지 못했어요.';
+    retryButton.textContent = '다시 도전';
+    retryButton.onclick = playStage;
+    retryButton.classList.remove('screen-hidden');
+    nextButton.classList.add('screen-hidden');
+    homeButton.classList.remove('screen-hidden');
+  } else if (nextStage) {
+    $('result-title').textContent = '스테이지 클리어!';
+    $('result-text').textContent = `${selectedStage.reward} 코인을 얻었습니다. ${nextStage.title} 스테이지가 열렸어요.`;
+    retryButton.classList.add('screen-hidden');
+    nextButton.textContent = '다음 스테이지';
+    nextButton.onclick = () => { selectedStage = nextStage; playStage(); };
+    nextButton.classList.remove('screen-hidden');
+    homeButton.classList.remove('screen-hidden');
+  } else {
+    $('result-title').textContent = '모든 스테이지 클리어!';
+    $('result-text').textContent = `${selectedStage.reward} 코인을 얻고 모든 도전을 마쳤어요.`;
+    retryButton.classList.add('screen-hidden');
+    nextButton.textContent = '처음으로';
+    nextButton.onclick = returnHome;
+    nextButton.classList.remove('screen-hidden');
+    homeButton.classList.add('screen-hidden');
+  }
+  $('result-dialog').classList.remove('screen-hidden');
+}
+
 function playStage() {
   $('result-dialog').classList.add('screen-hidden');
   $('play-stage-label').textContent = selectedStage.label;
@@ -60,12 +93,7 @@ function playStage() {
       earn(selectedStage.reward);
       if (nextStage) unlockStage(nextStage.id);
     }
-    $('result-kicker').textContent = success ? 'STAGE CLEAR' : 'TRY AGAIN';
-    $('result-title').textContent = success ? '별빛을 지켰어요!' : '어둠에 부딪혔어요';
-    $('result-text').textContent = success ? `${selectedStage.reward} 코인을 얻었습니다.${nextStage ? ` ${nextStage.title} 스테이지가 열렸어요.` : ''}` : '다시 도전해서 별빛을 지켜보세요.';
-    $('retry-button').textContent = success ? '꾸미기로 돌아가기' : '다시 도전';
-    $('retry-button').onclick = success ? returnHome : playStage;
-    $('result-dialog').classList.remove('screen-hidden');
+    showResult(success, nextStage);
   });
 }
 
@@ -83,3 +111,6 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'Enter' && document.activeElement.classList.contains('decoration-option')) document.activeElement.click();
 });
 render();
+const debugStageId = Number(new URLSearchParams(window.location.search).get('stage'));
+const debugStage = stageData.find((stage) => stage.id === debugStageId);
+if (debugStage) { selectedStage = debugStage; playStage(); }

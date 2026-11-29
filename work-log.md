@@ -103,3 +103,8 @@
 요청 요약: 작업 목록 11번부터 15번까지 구현 완료
 수정한 파일: index.html, styles.css, js/game-state.js, js/minigame.js, js/main.js, tasks.md, 은예림_prompt.txt, work-log.md
 판단 근거: 명세의 성장 시간 보너스·외형 전용 장식·최종 별자리·모바일 조작을 기존 스테이지 흐름에 연결하고 정적 문법 검사를 통과시켰다.
+
+날짜와 시각: 2026-11-29 23:31 +09:00
+요청 요약: 판단과 전략의 복잡도가 단계적으로 높아지는 스테이지 규칙 구현
+수정한 파일: spec.md, tasks.md, js/stageData.js, js/minigame.js, 은예림_prompt.txt, work-log.md
+판단 근거: 예고 관찰·위험 구역 회피·경로와 주기 판단을 차례로 요구해 단순 속도·개수 증가 없이 학습을 확장하도록 구성했다.

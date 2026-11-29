@@ -1,16 +1,30 @@
 import { decorations, earn, growths, state, spend } from './game-state.js';
 import { buyOrSelect } from './customize.js';
 import { startMiniGame, stopMiniGame } from './minigame.js';
+import { stageData } from './stageData.js';
+import { isStageUnlocked } from './stageProgress.js';
 
 const $ = (id) => document.getElementById(id);
 const message = $('message');
 let focusIndex = 0;
 let currentScreen = 'home';
+let selectedStage = stageData[0];
 
 function showScreen(screen) {
   currentScreen = screen;
   ['home', 'stage', 'play'].forEach((name) => $(`${name}-screen`).classList.toggle('screen-hidden', name !== screen));
   document.querySelectorAll('.coin-count').forEach((coin) => { coin.textContent = state.coins; });
+}
+
+function renderStageList() {
+  $('stage-list').innerHTML = stageData.map((stage) => {
+    const unlocked = isStageUnlocked(stage.id);
+    return `<article class="stage-card ${unlocked ? '' : 'locked'}"><p class="stage-number">${stage.label}</p><h2>${stage.title}</h2><p>${stage.description}</p><p class="guide">${stage.guide}</p>${unlocked ? `<button class="primary-button stage-start-button" type="button" data-stage-id="${stage.id}">도전 시작</button>` : '<span class="locked-label">🔒 스테이지 잠김</span>'}</article>`;
+  }).join('');
+  document.querySelectorAll('.stage-start-button').forEach((button) => button.addEventListener('click', () => {
+    selectedStage = stageData.find((stage) => stage.id === Number(button.dataset.stageId));
+    playStage();
+  }));
 }
 
 function render() {
@@ -34,13 +48,17 @@ function render() {
 function returnHome() { stopMiniGame(); $('result-dialog').classList.add('screen-hidden'); showScreen('home'); render(); }
 
 function playStage() {
-  $('result-dialog').classList.add('screen-hidden'); showScreen('play');
-  startMiniGame((success) => {
+  $('result-dialog').classList.add('screen-hidden');
+  $('play-stage-label').textContent = selectedStage.label;
+  $('play-stage-title').textContent = selectedStage.title;
+  $('play-stage-guide').textContent = selectedStage.guide;
+  showScreen('play');
+  startMiniGame(selectedStage, (success) => {
     stopMiniGame();
-    if (success) earn(30);
+    if (success) earn(selectedStage.reward);
     $('result-kicker').textContent = success ? 'STAGE CLEAR' : 'TRY AGAIN';
     $('result-title').textContent = success ? '별빛을 지켰어요!' : '어둠에 부딪혔어요';
-    $('result-text').textContent = success ? '30 코인을 얻었습니다.' : '다시 도전해서 별빛을 지켜보세요.';
+    $('result-text').textContent = success ? `${selectedStage.reward} 코인을 얻었습니다.` : '다시 도전해서 별빛을 지켜보세요.';
     $('retry-button').textContent = success ? '꾸미기로 돌아가기' : '다시 도전';
     $('retry-button').onclick = success ? returnHome : playStage;
     $('result-dialog').classList.remove('screen-hidden');
@@ -53,8 +71,7 @@ $('grow-button').addEventListener('click', () => {
   if (!spend(next.cost)) { message.textContent = '코인이 부족해요.'; return; }
   state.level += 1; message.textContent = '별이 한 단계 성장했어요!'; render();
 });
-$('stage-select-button').addEventListener('click', () => showScreen('stage'));
-$('start-stage-button').addEventListener('click', playStage);
+$('stage-select-button').addEventListener('click', () => { renderStageList(); showScreen('stage'); });
 document.querySelectorAll('.back-home-button, #result-home-button').forEach((button) => button.addEventListener('click', returnHome));
 document.addEventListener('keydown', (event) => {
   if (currentScreen !== 'home' || !['ArrowLeft', 'ArrowRight', 'Enter'].includes(event.key)) return;

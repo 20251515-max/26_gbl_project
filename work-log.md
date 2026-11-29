@@ -70,3 +70,7 @@
 요청 요약: 현재 구현을 기준으로 MVP 미완료 작업을 작고 검증 가능한 작업 목록으로 재구성
 수정한 파일: tasks.md, 은예림_prompt.txt, work-log.md
 판단 근거: 이미 존재하는 Phaser·꾸미기·스테이지 1 데모 기반은 완료로 보존하고, 명세와 다른 부분 및 남은 MVP 기능을 독립적으로 검증 가능한 단위로 분리했다.
+날짜와 시각: 2026-11-29 22:55 +09:00
+요청 요약: 첫 미완료 작업인 스테이지 데이터와 해금 상태 모듈 분리
+수정한 파일: index.html, styles.css, js/config.js, js/stageData.js, js/stageProgress.js, js/minigame.js, js/main.js, tasks.md, 은예림_prompt.txt, work-log.md
+판단 근거: 세 스테이지의 규칙·시간·보상·속도를 데이터로 분리하고, 첫 실행에서는 스테이지 1만 선택 가능한 화면을 구성했다.

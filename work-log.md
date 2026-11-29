@@ -74,3 +74,15 @@
 요청 요약: 첫 미완료 작업인 스테이지 데이터와 해금 상태 모듈 분리
 수정한 파일: index.html, styles.css, js/config.js, js/stageData.js, js/stageProgress.js, js/minigame.js, js/main.js, tasks.md, 은예림_prompt.txt, work-log.md
 판단 근거: 세 스테이지의 규칙·시간·보상·속도를 데이터로 분리하고, 첫 실행에서는 스테이지 1만 선택 가능한 화면을 구성했다.
+날짜와 시각: 2026-11-29 23:00 +09:00
+요청 요약: 초기 코인과 성장·꾸미기 데이터를 명세 값으로 수정
+수정한 파일: index.html, js/game-state.js, tasks.md, 은예림_prompt.txt, work-log.md
+판단 근거: 초기 코인 0과 확정된 성장 효과·비용, 꾸미기 가격을 화면과 상태 데이터에 일치시켰다.
+날짜와 시각: 2026-11-29 23:02 +09:00
+요청 요약: 스테이지 1의 낮 하늘과 방향키 전용 이동 적용
+수정한 파일: js/config.js, js/minigame.js, tasks.md, 은예림_prompt.txt, work-log.md
+판단 근거: 스테이지 데이터의 하늘색을 캔버스 배경에 적용하고 클릭 이동 처리를 제거해 명세의 PC 조작 규칙을 맞췄다.
+날짜와 시각: 2026-11-29 23:04 +09:00
+요청 요약: 스테이지 1 생명력 규칙과 HUD 구현
+수정한 파일: js/config.js, js/minigame.js, tasks.md, 은예림_prompt.txt, work-log.md
+판단 근거: 생명력 3을 HUD로 표시하고 충돌한 장애물을 즉시 제거해 충돌마다 정확히 생명력 하나씩만 감소하게 했다.

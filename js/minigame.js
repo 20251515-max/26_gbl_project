@@ -10,18 +10,18 @@ export function startMiniGame(stage, onFinish) {
       const { canvas, colors, hud, player, timing } = GAME_CONFIG;
       this.finished = false;
       this.remaining = stage.timeLimit;
+      this.lives = stage.startingLives;
       this.cursors = this.input.keyboard.createCursorKeys();
-      this.targetX = null;
       this.player = this.add.polygon(player.startX, player.startY, player.starPoints, colors.player);
       this.add.circle(player.face.leftX, player.face.y, player.face.radius, colors.ink);
       this.add.circle(player.face.rightX, player.face.y, player.face.radius, colors.ink);
       this.timerText = this.add.text(hud.x, hud.y, `남은 시간 ${this.remaining}`, { fontSize: hud.fontSize, color: colors.text, fontStyle: 'bold' });
+      this.livesText = this.add.text(hud.x, hud.y + hud.rowGap, `생명력 ${this.lives}`, { fontSize: hud.fontSize, color: colors.text, fontStyle: 'bold' });
       this.obstacles = [];
       this.spawnTimer = this.time.addEvent({ delay: stage.obstacle.spawnDelay, loop: true, callback: () => this.spawnObstacle() });
       this.clock = this.time.addEvent({ delay: timing.second, loop: true, callback: () => this.tickClock() });
-      this.cameras.main.setBackgroundColor(colors.background);
+      this.cameras.main.setBackgroundColor(stage.skyColor);
       this.scale.resize(canvas.width, canvas.height);
-      this.input.on('pointerdown', (pointer) => { this.targetX = Phaser.Math.Clamp(pointer.x, player.minX, player.maxX); });
     }
 
     tickClock() {
@@ -39,19 +39,29 @@ export function startMiniGame(stage, onFinish) {
       this.obstacles.push(obstacle);
     }
 
+    takeDamage() {
+      this.lives -= 1;
+      this.livesText.setText(`생명력 ${this.lives}`);
+      if (this.lives <= 0) this.finish(false);
+    }
+
     update(_, delta) {
       if (this.finished) return;
       const { obstacle, player } = GAME_CONFIG;
       const speed = player.horizontalSpeed * delta / GAME_CONFIG.timing.second;
       if (this.cursors.left.isDown) this.player.x -= speed;
       if (this.cursors.right.isDown) this.player.x += speed;
-      if (this.targetX) this.player.x = Phaser.Math.Linear(this.player.x, this.targetX, player.pointerMoveLerp);
       this.player.x = Phaser.Math.Clamp(this.player.x, player.minX, player.maxX);
-      this.obstacles.forEach((item) => {
+      for (const item of this.obstacles) {
         item.y += item.speed * delta / GAME_CONFIG.timing.second;
-        if (Phaser.Geom.Intersects.RectangleToRectangle(this.player.getBounds(), item.getBounds())) this.finish(false);
-      });
+        if (Phaser.Geom.Intersects.RectangleToRectangle(this.player.getBounds(), item.getBounds())) {
+          item.destroy();
+          this.takeDamage();
+          break;
+        }
+      }
       this.obstacles = this.obstacles.filter((item) => {
+        if (!item.active) return false;
         if (item.y > obstacle.despawnY) { item.destroy(); return false; }
         return true;
       });
@@ -71,7 +81,7 @@ export function startMiniGame(stage, onFinish) {
     width: GAME_CONFIG.canvas.width,
     height: GAME_CONFIG.canvas.height,
     parent: 'phaser-game',
-    backgroundColor: GAME_CONFIG.colors.background,
+    backgroundColor: stage.skyColor,
     scene: FallingNight
   });
 }

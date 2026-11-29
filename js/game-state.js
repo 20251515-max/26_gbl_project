@@ -1,8 +1,8 @@
-export const state = { coins: 120, level: 1, decoration: 'none', owned: ['none'] };
+export const state = { coins: 0, level: 1, decoration: 'none', owned: ['none'] };
 
 export const growths = [
-  { cost: 40, benefit: '다음 성장 시, 스테이지 시작 코인 +1' },
-  { cost: 80, benefit: '성장 효과: 미니게임 제한 시간 +3초' },
+  { cost: 40, benefit: '성장 효과: 스테이지 1 최대 생명력 +1' },
+  { cost: 80, benefit: '성장 효과: 스테이지 2·3 제한 시간 +5초' },
   { cost: 0, benefit: '최대 성장! 별자리를 향해 반짝이고 있어요.' }
 ];
 
